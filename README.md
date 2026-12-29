@@ -25,6 +25,15 @@ skillbricks verify <id>
 
 Every command takes `--json` (before the command name). Exit codes: 0 fine, 1 findings or a skill that hurts, 2 the command itself failed.
 
+### Install on Debian or Ubuntu
+
+```bash
+npm run package:deb
+sudo apt install ./release/skillbricks_*_amd64.deb
+```
+
+This adds SkillBricks to the applications menu. In a terminal, `skillbricks` alone opens the app and `skillbricks <command>` is the CLI, with no separate Node needed. Every CI run also attaches the package as `skillbricks-deb`. The icon is drawn in `build/icon.svg`; run `scripts/make-icons.sh` after changing it.
+
 ## What gets tested
 
 | Layer           | Like                      | Model needed | What it does                                                                              |

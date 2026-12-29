@@ -11,4 +11,5 @@ await buildProgram(
     },
   },
   pkg.version,
-).parseAsync();
+  // Explicit, because commander guesses differently when Electron is the runtime.
+).parseAsync(process.argv.slice(2), { from: 'user' });
