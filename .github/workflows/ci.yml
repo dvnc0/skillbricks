@@ -67,7 +67,7 @@ jobs:
       - name: Install it
         run: |
           sudo apt-get update
-          sudo apt-get install -y ./release/*.deb
+          sudo apt-get install -y desktop-file-utils ./release/*.deb
           desktop-file-validate /usr/share/applications/skillbricks-app.desktop
           test -f /usr/share/icons/hicolor/256x256/apps/skillbricks-app.png
           test "$(skillbricks --version)" = "$(node -p 'require("./package.json").version')"
