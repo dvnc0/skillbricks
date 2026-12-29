@@ -1,0 +1,8 @@
+#!/bin/sh
+# Installed as /usr/bin/skillbricks. No arguments opens the app; anything else is the
+# command line, run on the app's own runtime so that Node is not needed.
+app=/opt/SkillBricks
+if [ "$#" -eq 0 ]; then
+  exec "$app/skillbricks-app"
+fi
+ELECTRON_RUN_AS_NODE=1 exec "$app/skillbricks-app" "$app/resources/app.asar/out/main/cli.js" "$@"

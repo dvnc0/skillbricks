@@ -24,14 +24,13 @@
     "test:watch": "vitest",
     "e2e": "npm run build && playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
-    "postinstall": "install-electron --no"
+    "postinstall": "install-electron --no",
+    "package:deb": "npm run build && electron-builder --linux deb"
   },
   "dependencies": {
     "ajv": "^8.21.0",
     "commander": "^15.1.0",
     "diff": "^10.0.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
@@ -44,15 +43,25 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "6.0",
     "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
-  "license": "Unlicense"
+  "license": "Unlicense",
+  "homepage": "https://github.com/dvnc0/skillbricks",
+  "desktopName": "skillbricks-app.desktop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dvnc0/skillbricks.git"
+  },
+  "author": "dvnc0 <dvnc0@users.noreply.github.com>"
 }

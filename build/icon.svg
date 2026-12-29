@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- The "with the skill" brick from the app: same proportions, same two blues. -->
+  <rect x="84" y="112" width="132" height="110" rx="14" fill="#0a5cab"/>
+  <rect x="296" y="112" width="132" height="110" rx="14" fill="#0a5cab"/>
+  <rect x="24" y="170" width="464" height="250" rx="22" fill="#07437d"/>
+  <rect x="24" y="170" width="464" height="210" rx="22" fill="#0a5cab"/>
+</svg>

@@ -53,3 +53,30 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  deb:
+    name: Debian package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run package:deb
+      - name: Install it
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils ./release/*.deb
+          desktop-file-validate /usr/share/applications/skillbricks-app.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/skillbricks-app.png
+          test "$(skillbricks --version)" = "$(node -p 'require("./package.json").version')"
+      - name: Test the installed app
+        run: xvfb-run --auto-servernum npx playwright test
+        env:
+          SKILLBRICKS_E2E_APP: /opt/SkillBricks/skillbricks-app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skillbricks-deb
+          path: release/*.deb
+          if-no-files-found: error

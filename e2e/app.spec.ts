@@ -5,6 +5,8 @@ import { promisify } from 'node:util';
 import { FAKE_CLAUDE, sandbox, SHOUT, shoutSuite } from '../tests/fixtures';
 
 const repo = path.join(import.meta.dirname, '..');
+/** Set to a packaged binary to test that instead of the build in out/. */
+const packaged = process.env.SKILLBRICKS_E2E_APP;
 
 /**
  * Each test gets its own profile, results, workspaces and Claude config, and the app opens
@@ -37,8 +39,9 @@ const test = base.extend<{
   },
   app: async ({ box, env }, use) => {
     const app = await _electron.launch({
+      executablePath: packaged,
       args: [
-        repo,
+        ...(packaged ? [] : [repo]),
         `--user-data-dir=${path.join(box.root, 'profile')}`,
         ...(process.env.CI ? ['--no-sandbox'] : []),
       ],
@@ -59,7 +62,13 @@ const test = base.extend<{
 });
 
 const cli = (env: Record<string, string>, ...args: string[]) =>
-  promisify(execFile)(process.execPath, [path.join(repo, 'out/main/cli.js'), ...args], { env });
+  packaged
+    ? promisify(execFile)(
+        packaged,
+        [path.join(path.dirname(packaged), 'resources/app.asar/out/main/cli.js'), ...args],
+        { env: { ...env, ELECTRON_RUN_AS_NODE: '1' } },
+      )
+    : promisify(execFile)(process.execPath, [path.join(repo, 'out/main/cli.js'), ...args], { env });
 
 test('from a bare skill to a report card and down to one agent', async ({ box, page }) => {
   box.skill({ 'SKILL.md': SHOUT });
@@ -104,7 +113,7 @@ test('from a bare skill to a report card and down to one agent', async ({ box, p
   await page.getByText(/^Activity log: \d+ entries/).click();
   await expect(page.getByText('Judged by sonnet: energy 4/4').first()).toBeVisible();
   await page.getByText(/^Structure checks: \d+ of \d+ rules passed/).click();
-  await expect(page.getByText('Every bundled file is mentioned somewhere')).toBeVisible();
+  await expect(page.getByText('Every file meant for Claude is mentioned somewhere')).toBeVisible();
   await page.getByText('Setup', { exact: true }).click();
   await expect(page.getByText('0.0.0 (Fake Claude)', { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('behind.png') });

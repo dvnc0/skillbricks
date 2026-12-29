@@ -86,8 +86,9 @@ export function discoverSkills(extra: string[] = [], cwd = process.cwd()): Skill
   const config = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');
   const roots = [
     ...extra.map((dir) => ({ dir: path.resolve(dir), source: 'added' })),
-    { dir: path.join(cwd, '.claude', 'skills'), source: 'project' },
+    // Personal first: started from a launcher, the working folder is home and both are the same.
     { dir: path.join(config, 'skills'), source: 'personal' },
+    { dir: path.join(cwd, '.claude', 'skills'), source: 'project' },
   ];
   const found = new Map<string, SkillSummary>();
   const add = (dir: string, source: string) => {
