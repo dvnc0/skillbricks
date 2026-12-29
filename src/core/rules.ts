@@ -26,7 +26,7 @@ export const RULES = {
   'static/body-length': 'The instructions are 500 lines at most',
   'static/broken-reference': 'Every bundled file the text points to exists',
   'static/escapes-skill': 'No reference points outside the skill folder',
-  'static/orphan': 'Every bundled file is mentioned somewhere',
+  'static/orphan': 'Every file meant for Claude is mentioned somewhere',
   'static/syntax': 'Bundled scripts and JSON files parse',
   'static/syntax-skipped': 'The programs needed to check script syntax are installed',
   'static/shebang': 'Shell scripts start with a #! line',

@@ -334,9 +334,11 @@ export async function analyse(skill: Skill): Promise<Finding[]> {
       }
     });
   }
+  // Not for Claude to read: licences and the like, and .skill files, which are the skill zipped for sharing.
   const orphans = Map.groupBy(
     files.filter(
-      (rel) => !reached.has(rel) && !/(^|\/)(LICENSE|README|CHANGELOG|NOTICE|\.|__init__)/i.test(rel),
+      (rel) =>
+        !reached.has(rel) && !/(^|\/)(LICENSE|README|CHANGELOG|NOTICE|\.|__init__)|\.skill$/i.test(rel),
     ),
     (rel) => path.posix.dirname(rel),
   );

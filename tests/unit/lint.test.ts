@@ -137,6 +137,10 @@ describe('static analysis', () => {
     expect(await rules({ ...body('Pick one from `fonts`. See [x](URL).'), ...fonts })).toEqual([]);
   });
 
+  it('ignores the zipped copy left behind by exporting a skill', async () => {
+    expect(await rules({ ...body('Nothing here.'), 'shout.skill': 'PK' })).toEqual([]);
+  });
+
   it('never executes the scripts it checks', async () => {
     const files = { ...body('Run scripts/go.sh'), 'scripts/go.sh': `#!/bin/bash\ntouch "${box.root}/ran"\n` };
     await rules(files);

@@ -104,7 +104,7 @@ test('from a bare skill to a report card and down to one agent', async ({ box, p
   await page.getByText(/^Activity log: \d+ entries/).click();
   await expect(page.getByText('Judged by sonnet: energy 4/4').first()).toBeVisible();
   await page.getByText(/^Structure checks: \d+ of \d+ rules passed/).click();
-  await expect(page.getByText('Every bundled file is mentioned somewhere')).toBeVisible();
+  await expect(page.getByText('Every file meant for Claude is mentioned somewhere')).toBeVisible();
   await page.getByText('Setup', { exact: true }).click();
   await expect(page.getByText('0.0.0 (Fake Claude)', { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('behind.png') });
