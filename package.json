@@ -1,0 +1,58 @@
+{
+  "name": "skillbricks",
+  "version": "0.1.0",
+  "description": "Blind, controlled testing for Claude skills. Desktop app and CLI.",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "bin": {
+    "skillbricks": "./out/main/cli.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "skillbricks": "node out/main/cli.js",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "npm run build && playwright test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "postinstall": "install-electron --no"
+  },
+  "dependencies": {
+    "ajv": "^8.21.0",
+    "commander": "^15.1.0",
+    "diff": "^10.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-vite": "^6.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "6.0",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "license": "Unlicense"
+}

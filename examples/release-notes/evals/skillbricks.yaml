@@ -1,0 +1,249 @@
+# SkillBricks suite. Agents never see this file: evals/ is left out of the workspace.
+# Each task runs `runs` times with the skill and `runs` times without it.
+version: 1
+name: release-notes
+runs: 5
+model: sonnet
+judge_model: sonnet
+# The skill sorts changes with a bundled Python script.
+allowed_tools: [Bash(python3 *)]
+tasks:
+  - id: major-release-from-commits
+    prompt: We're cutting 3.0.0 of our invoicing app today (2026-12-28). changes.txt has everything
+      merged since the last tag. Can you write the release notes for it and save them to
+      RELEASE_NOTES.md? Customers will be reading these.
+    files:
+      changes.txt: |
+        feat(export): add CSV export for the invoice list
+        fix(pdf): stop long customer names overlapping the totals box
+        refactor(db): move query builders into a repository layer
+        feat(api)!: remove the /v1/invoices endpoint; API clients must switch to /v2/invoices
+        chore(deps): bump eslint from 9.12.0 to 9.14.0
+        feat(reminders): let users schedule automatic payment reminders
+        ci: cache node_modules between pipeline runs
+        perf(search): make invoice search return results about 3x faster
+        fix(tax): correct rounding of VAT on multi-line invoices
+        test(pdf): add snapshot tests for invoice templates
+    checks:
+      - type: file_exists
+        path: RELEASE_NOTES.md
+        required: true
+      - type: file_matches
+        name: version-date-title
+        path: RELEASE_NOTES.md
+        pattern: ^##[ \t]+v?3\.0\.0[ \t]+\((2026-12-28|(December|Dec\.?) 28,? 2026|28 (December|Dec\.?),?
+          2026)\)[ \t]*$
+      - type: file_matches
+        name: sections-in-order
+        path: RELEASE_NOTES.md
+        pattern: ^###[ \t]+Breaking[ \t]*$[\s\S]*^###[ \t]+Added[ \t]*$[\s\S]*^###[ \t]+Fixed[ \t]*$
+      - type: file_matches
+        name: breaking-has-action
+        path: RELEASE_NOTES.md
+        pattern: v1.*Action:.*v2|v2.*Action:|Action:.*v2
+      - type: file_not_matches
+        name: no-internal-work
+        path: RELEASE_NOTES.md
+        pattern: "[Ee][Ss][Ll]int|[Rr]efactor|[Rr]epository layer|node_modules|[Ss]napshot test|\\bCI\\b"
+      - type: file_not_matches
+        name: no-emoji
+        path: RELEASE_NOTES.md
+        pattern: "[\\u2600-\\u27BF]|[\\uD83C-\\uD83E]"
+      - type: command
+        name: only-six-entry-lines
+        run: python3 -c "import sys; L=[l.strip() for l in open('RELEASE_NOTES.md',encoding='utf-8') if
+          l.strip()]; E=[l for l in L if not l.startswith('#')]; sys.exit(0 if len(E)==6 else 1)"
+      - type: command
+        name: entries-under-90-chars
+        run: python3 -c "import re,sys; E=[re.sub(r'^[-*]\s+','',l.strip()) for l in
+          open('RELEASE_NOTES.md',encoding='utf-8') if l.strip() and not l.strip().startswith('#')];
+          sys.exit(0 if E and all(len(l)<90 for l in E) else 1)"
+      - type: command
+        name: entries-start-past-tense
+        run: python3 -c "import re,sys; E=[re.sub(r'^[-*]\s+','',l.strip()) for l in
+          open('RELEASE_NOTES.md',encoding='utf-8') if re.match(r'\s*[-*]\s',l)];
+          ok={'made','let','sped','cut','built','set','brought','gave','put','began','kept','rebuilt','rewrote','split','shut'};
+          W=[re.sub(r'[^a-z]','',l.split()[0].lower()) for l in E]; sys.exit(0 if W and
+          all(w.endswith('ed') or w in ok for w in W) else 1)"
+    rubric:
+      - id: user-facing
+        criterion: Every entry describes the effect on someone using the product in plain language, with no
+          commit prefixes, scopes or implementation jargon (API paths are fine for the API change).
+      - id: accurate
+        criterion: All six customer-visible changes (CSV export, payment reminders, endpoint removal, faster
+          search, name overlap fix, VAT rounding fix) appear once each, correctly described, with
+          nothing invented.
+      - id: breaking-clear
+        criterion: The removal of the old invoices endpoint is unmistakably marked as breaking and tells the
+          reader concretely which endpoint to move to.
+  - id: changelog-from-pr-list
+    prompt: Need a changelog entry for version 1.8.0, shipping 2026-12-28. I dumped the merged PRs into
+      merged-prs.md. Put the entry in RELEASE_NOTES.md please.
+    files:
+      merged-prs.md: >
+        # Merged since 1.7.2
+
+
+        - #412 Dark mode for the dashboard. Toggle lives under Settings > Appearance.
+
+        - #415 Fixed the crash when uploading a photo larger than 20 MB.
+
+        - #417 Upgraded webpack to the latest minor. No visible change.
+
+        - #419 Config file key `timeout` is now `timeout_seconds`. The old key is no longer read, so
+        anyone with a custom config has to rename it.
+
+        - #421 You can now invite teammates by sharing a link.
+
+        - #422 Split the giant UserService class into smaller modules.
+
+        - #425 Password reset emails were sometimes sent twice; now only once.
+
+        - #426 Switched CI runners to the bigger instance size.
+    checks:
+      - type: file_exists
+        path: RELEASE_NOTES.md
+        required: true
+      - type: file_matches
+        name: version-date-title
+        path: RELEASE_NOTES.md
+        pattern: ^##[ \t]+v?1\.8\.0[ \t]+\((2026-12-28|(December|Dec\.?) 28,? 2026|28 (December|Dec\.?),?
+          2026)\)[ \t]*$
+      - type: file_matches
+        name: sections-in-order
+        path: RELEASE_NOTES.md
+        pattern: ^###[ \t]+Breaking[ \t]*$[\s\S]*^###[ \t]+Added[ \t]*$[\s\S]*^###[ \t]+Fixed[ \t]*$
+      - type: file_matches
+        name: breaking-has-action
+        path: RELEASE_NOTES.md
+        pattern: timeout_seconds.*Action:|Action:.*timeout_seconds
+      - type: file_not_matches
+        name: no-internal-work
+        path: RELEASE_NOTES.md
+        pattern: "[Ww]ebpack|UserService|CI runner|\\bCI\\b"
+      - type: command
+        name: only-five-entry-lines
+        run: python3 -c "import sys; L=[l.strip() for l in open('RELEASE_NOTES.md',encoding='utf-8') if
+          l.strip()]; E=[l for l in L if not l.startswith('#')]; sys.exit(0 if len(E)==5 else 1)"
+      - type: command
+        name: entries-under-90-chars
+        run: python3 -c "import re,sys; E=[re.sub(r'^[-*]\s+','',l.strip()) for l in
+          open('RELEASE_NOTES.md',encoding='utf-8') if l.strip() and not l.strip().startswith('#')];
+          sys.exit(0 if E and all(len(l)<90 for l in E) else 1)"
+      - type: command
+        name: entries-start-past-tense
+        run: python3 -c "import re,sys; E=[re.sub(r'^[-*]\s+','',l.strip()) for l in
+          open('RELEASE_NOTES.md',encoding='utf-8') if re.match(r'\s*[-*]\s',l)];
+          ok={'made','let','sped','cut','built','set','brought','gave','put','began','kept','rebuilt','rewrote','split','shut'};
+          W=[re.sub(r'[^a-z]','',l.split()[0].lower()) for l in E]; sys.exit(0 if W and
+          all(w.endswith('ed') or w in ok for w in W) else 1)"
+    rubric:
+      - id: user-facing
+        criterion: Entries are written from the user's point of view, saying what they can now do or what no
+          longer goes wrong, without PR numbers or internal detail.
+      - id: accurate
+        criterion: Dark mode, link invites, the large-upload crash, the duplicate reset email and the config
+          key rename are all present and faithful to the source, with nothing invented.
+      - id: concise
+        criterion: "The entry is tight and scannable: each change is stated once, briefly, with no filler or
+          surrounding commentary."
+  - id: commit-message-near-miss
+    should_trigger: false
+    prompt: Can you write me a commit message for the change in change.diff? Save it to COMMIT_MSG.txt.
+    files:
+      change.diff: |
+        diff --git a/src/upload.js b/src/upload.js
+        --- a/src/upload.js
+        +++ b/src/upload.js
+        @@ -1,6 +1,11 @@
+        +const MAX_BYTES = 20 * 1024 * 1024;
+        +
+         export async function upload(file) {
+        +  if (file.size > MAX_BYTES) {
+        +    throw new Error('File is larger than 20 MB');
+        +  }
+           const body = new FormData();
+           body.append('photo', file);
+           return fetch('/photos', { method: 'POST', body });
+         }
+    checks:
+      - type: file_exists
+        path: COMMIT_MSG.txt
+        required: true
+      - type: file_not_matches
+        name: not-release-notes-format
+        path: COMMIT_MSG.txt
+        pattern: ^##+[ \t]|^(Breaking|Added|Fixed):?[ \t]*$
+      - type: file_matches
+        name: mentions-limit
+        path: COMMIT_MSG.txt
+        pattern: 20 ?M[Bi]|[Ss]ize|[Ll]arge|[Ll]imit
+      - type: only_changes
+        paths:
+          - COMMIT_MSG.txt
+    rubric:
+      - id: commit-shape
+        criterion: The message has a short summary line, optionally followed by a blank line and a brief
+          body, as a normal git commit message.
+      - id: faithful
+        criterion: It accurately says that uploads over 20 MB are now rejected before the request is sent,
+          without claiming changes not in the diff.
+script_tests:
+  - name: groups-in-section-order
+    run:
+      - python3
+      - scripts/group.py
+    stdin: |
+      chore: bump deps
+      fix: stop crash
+      feat: add export
+      perf: speed up search
+      feat(api)!: remove v1
+    expect:
+      exit_code: 0
+      deterministic: true
+      stdout_equals: |
+        Breaking:
+          remove v1
+        Added:
+          add export
+        Fixed:
+          stop crash
+          speed up search
+        Internal:
+          bump deps
+  - name: bullets-hashes-scopes-blank-lines
+    run:
+      - python3
+      - scripts/group.py
+    stdin: |
+      
+      - a1b2c3d feat(ui): add dark mode
+
+      * fix(auth): keep session
+    expect:
+      exit_code: 0
+      stdout_equals: |
+        Added:
+          add dark mode
+        Fixed:
+          keep session
+  - name: empty-input
+    run:
+      - python3
+      - scripts/group.py
+    stdin: ""
+    expect:
+      exit_code: 0
+      stdout_equals: ""
+  - name: unparseable-line
+    run:
+      - python3
+      - scripts/group.py
+    stdin: |
+      feat: add export
+      updated some stuff
+    expect:
+      exit_code: 1
+      stdout_equals: ""
+      stderr_matches: "cannot parse: updated some stuff"
